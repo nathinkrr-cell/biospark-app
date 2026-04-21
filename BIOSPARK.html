@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIOSPARK</title>
+<meta name="theme-color" content="#0f9d58">
+<link rel="manifest" href="manifest.json">
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#07120c;
+color:#fff;
+text-align:center;
+}
+header{
+background:#0f9d58;
+padding:18px;
+font-size:28px;
+font-weight:bold;
+}
+.container{
+padding:20px;
+}
+.card{
+background:#10241a;
+margin:12px auto;
+padding:18px;
+border-radius:14px;
+max-width:420px;
+box-shadow:0 4px 10px rgba(0,0,0,.3);
+font-size:22px;
+}
+.status{
+margin:15px;
+font-size:18px;
+color:#7CFC00;
+}
+button{
+padding:14px 22px;
+border:none;
+border-radius:10px;
+background:#0f9d58;
+color:white;
+font-size:18px;
+cursor:pointer;
+}
+footer{
+margin-top:25px;
+padding:15px;
+font-size:14px;
+color:#aaa;
+}
+</style>
+</head>
+<body>
+
+<header>BIOSPARK</header>
+
+<div class="container">
+
+<div class="status" id="wifi">ESP32 ONLINE</div>
+
+<div class="card" id="temp">Temperature: -- °C</div>
+<div class="card" id="ph">pH Level: --</div>
+<div class="card" id="pressure">Pressure: -- kPa</div>
+<div class="card" id="methane">Methane Yield: -- ppm</div>
+
+<button onclick="loadData()">Refresh Data</button>
+
+</div>
+
+<footer>Smart Biogas Monitoring System</footer>
+
+<script>
+async function loadData(){
+try{
+let res = await fetch('http://192.168.4.1/data');
+let data = await res.json();
+
+document.getElementById('temp').innerHTML = 'Temperature: ' + data.temp + ' °C';
+document.getElementById('ph').innerHTML = 'pH Level: ' + data.ph;
+document.getElementById('pressure').innerHTML = 'Pressure: ' + data.pressure + ' kPa';
+document.getElementById('methane').innerHTML = 'Methane Yield: ' + data.methane + ' ppm';
+document.getElementById('wifi').innerHTML = 'ESP32 ONLINE';
+
+}catch(e){
+document.getElementById('wifi').innerHTML = 'ESP32 OFFLINE';
+}
+}
+
+loadData();
+setInterval(loadData,3000);
+
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('sw.js');
+}
+</script>
+
+</body>
+</html>
